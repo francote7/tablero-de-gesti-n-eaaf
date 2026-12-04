@@ -1,0 +1,53 @@
+body { font-family: 'Poppins', sans-serif; background-color: #f3f4f9; }
+
+.card { background:#fff; border-radius:1rem; padding:1.5rem; box-shadow:0 4px 20px -2px rgba(0,0,0,.05); border-left:5px solid #5b6fd6; }
+
+.tab-btn { padding:.5rem 1.25rem; border-radius:.5rem; font-weight:400; font-size:.875rem; transition:all .2s; cursor:pointer; }
+.tab-btn-active { background:#5b6fd6; color:#fff; box-shadow:0 4px 6px rgba(91,111,214,.3); }
+.tab-btn-inactive { background:#fff; color:#64748b; border:1px solid #e2e8f0; }
+.tab-btn-inactive:hover { background:#f8fafc; border-color:#5b6fd6; color:#5b6fd6; }
+
+/* Indicadores de tendencia (suba/baja de volumen: informativo, sin juicio de valor) */
+.kpi-trend { display:inline-flex; align-items:center; gap:.3rem; font-size:.7rem; font-weight:500; padding:.2rem .6rem; border-radius:999px; }
+.kpi-trend-up { background:#eef1fd; color:#5b6fd6; }
+.kpi-trend-down { background:#fff4ef; color:#e8845f; }
+.kpi-trend-neutral { background:#f8fafc; color:#94a3b8; }
+
+.kpi-balance-alert { display:inline-flex; align-items:center; gap:.3rem; font-size:.65rem; font-weight:500; padding:.2rem .6rem; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
+.kpi-balance-warn { background:#fff4ef; color:#e8845f; }
+.kpi-balance-mid  { background:#fffbeb; color:#d9a441; }
+.kpi-balance-ok   { background:#eefaf5; color:#4fae8a; }
+
+.monthly-card { background:#fff; border-radius:1rem; padding:1.1rem; box-shadow:0 2px 12px -2px rgba(0,0,0,.06); border:1px solid #e2e8f0; border-top:4px solid #5b6fd6; transition:transform .15s, box-shadow .15s; cursor:pointer; }
+.monthly-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px -4px rgba(0,0,0,.10); }
+.monthly-card.selected { outline:2px solid #5b6fd6; outline-offset:2px; }
+.monthly-card.alert { border-top-color:#f2a65a; background:linear-gradient(135deg,#fff 80%,#fff8f0 100%); }
+.monthly-card .month-label { font-size:.65rem; font-weight:500; text-transform:uppercase; letter-spacing:.1em; color:#94a3b8; margin-bottom:.35rem; }
+.monthly-card .month-total { font-size:1.8rem; font-weight:400; line-height:1; color:#64748b; }
+.monthly-card.alert .month-total { color:#e08a3c; }
+.alert-badge { display:inline-flex; align-items:center; gap:.25rem; background:#fff4e6; color:#e08a3c; font-size:.6rem; font-weight:500; padding:.15rem .5rem; border-radius:999px; letter-spacing:.05em; text-transform:uppercase; }
+.mc-divider { height:1px; background:#f1f5f9; margin:.6rem 0 .4rem; }
+.mc-sub-row { display:flex; align-items:center; gap:.4rem; margin-bottom:.3rem; flex-wrap:wrap; }
+.mc-sub-label { font-size:.65rem; font-weight:500; color:#94a3b8; min-width:3.2rem; }
+.mc-sub-val { font-size:.78rem; font-weight:500; color:#64748b; }
+.mc-sub-trend { margin-left:auto; }
+.mc-trend { display:inline-flex; align-items:center; gap:.2rem; font-size:.6rem; font-weight:500; padding:.1rem .4rem; border-radius:999px; }
+.mc-trend-up { background:#eef1fd; color:#5b6fd6; }
+.mc-trend-down { background:#fff4ef; color:#e8845f; }
+.mc-trend-neutral { background:#f8fafc; color:#94a3b8; }
+
+/* Tablas */
+.cost-table { width:100%; border-collapse:collapse; font-size:.75rem; color:#64748b; }
+.cost-table th { text-align:left; font-weight:500; font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:#94a3b8; padding:.5rem .6rem; border-bottom:1px solid #e2e8f0; white-space:nowrap; }
+.cost-table td { padding:.55rem .6rem; border-bottom:1px solid #f1f5f9; white-space:nowrap; }
+.cost-table tbody tr:hover { background:#f8fafc; }
+.cost-table td.num { text-align:right; font-variant-numeric:tabular-nums; }
+.cost-table th:not(:first-child) { text-align:right; }
+.cost-bar { display:inline-block; vertical-align:middle; width:70px; height:6px; background:#f1f5f9; border-radius:999px; margin-right:.5rem; overflow:hidden; }
+.cost-bar span { display:block; height:100%; border-radius:999px; }
+.cost-pct { display:inline-block; min-width:2.8rem; text-align:right; font-variant-numeric:tabular-nums; }
+.insight-card { display:flex; gap:.85rem; align-items:flex-start; padding:.9rem 1rem; border:1px solid #e2e8f0; border-radius:.75rem; background:#fff; }
+.insight-card i { margin-top:.2rem; font-size:1rem; }
+.insight-card p { font-size:.78rem; line-height:1.55; color:#64748b; }
+.insight-card h4 { font-size:.8rem; font-weight:500; color:#475569; margin-bottom:.15rem; }
+.note-box { font-size:.7rem; color:#94a3b8; line-height:1.5; }
