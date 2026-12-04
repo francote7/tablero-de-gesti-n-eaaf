@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero Gerencial · Espacio de Atención al Afiliado - APOS La Rioja</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = { theme: { extend: {
+            colors: { aposIndigo: '#5b6fd6', aposCoral: '#f2a65a' },
+            fontFamily: { sans: ['Poppins', 'sans-serif'] } } } }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 min-h-screen pb-12">
+
+<nav class="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <img src="logo_apos.png" alt="APOS" class="h-10 w-auto">
+            <div class="h-10 w-px bg-slate-200 mx-2 hidden md:block"></div>
+            <div>
+                <h1 class="text-xl font-semibold text-slate-500 tracking-tight leading-none">MONITOR DE GESTIONES</h1>
+                <p class="text-[10px] text-slate-400 font-medium uppercase tracking-widest mt-1">Espacio de Atención al Afiliado | APOS La Rioja</p>
+                <p class="text-[9px] text-slate-400 mt-1 tracking-wide"><span class="text-aposIndigo font-medium">Fuente de Datos:</span> Dirección de Sistemas APOS · Registro de gestiones 2021–2026</p>
+            </div>
+        </div>
+        <div id="nav-filtros" class="flex flex-wrap items-center justify-center gap-2">
+            <select id="select-anio" onchange="setAnio(this.value)" class="bg-white border border-slate-200 rounded-md px-3 py-1.5 text-sm text-slate-500 focus:outline-none focus:ring-2 focus:ring-aposIndigo"></select>
+            <div class="h-6 w-px bg-slate-200 mx-1"></div>
+            <button id="btn-mes-Total" onclick="setMes('Total')" class="tab-btn tab-btn-active">Año completo</button>
+            <select id="select-mes" onchange="setMes(this.value)" class="bg-white border border-slate-200 rounded-md px-3 py-1.5 text-sm text-slate-500 focus:outline-none focus:ring-2 focus:ring-aposIndigo"></select>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <div class="flex justify-center mb-8">
+        <div class="bg-white p-1 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-1 justify-center">
+            <button id="btn-vista-resumen" onclick="setVista('resumen')" class="tab-btn tab-btn-active"><i class="fas fa-chart-column mr-2"></i>Resumen</button>
+            <button id="btn-vista-anual" onclick="setVista('anual')" class="tab-btn tab-btn-inactive"><i class="fas fa-timeline mr-2"></i>Evolución anual</button>
+            <button id="btn-vista-oper" onclick="setVista('oper')" class="tab-btn tab-btn-inactive"><i class="fas fa-user-group mr-2"></i>Operadores</button>
+            <button id="btn-vista-hallazgos" onclick="setVista('hallazgos')" class="tab-btn tab-btn-inactive"><i class="fas fa-lightbulb mr-2"></i>Hallazgos</button>
+        </div>
+    </div>
+
+    <!-- ═════════ RESUMEN ═════════ -->
+    <div id="view-resumen">
+        <p id="periodo-label" class="text-center text-[11px] uppercase tracking-widest text-slate-400 mb-6"></p>
+        <div id="kpis" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="card lg:col-span-2">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-1">Gestiones por mes y tipo</h3>
+                <p class="text-[11px] text-slate-400 mb-4">Haga clic en una barra para filtrar el mes</p>
+                <div class="h-[330px]"><canvas id="chartMensual"></canvas></div>
+            </div>
+            <div class="card">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Composición por tipo</h3>
+                <div class="h-[330px]"><canvas id="chartTipo"></canvas></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="card">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Canal de atención</h3>
+                <div class="h-[280px]"><canvas id="chartCanal"></canvas></div>
+                <p id="nota-canal" class="note-box mt-3"></p>
+            </div>
+            <div class="card">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Distribución por turno</h3>
+                <div class="h-[280px]"><canvas id="chartTurno"></canvas></div>
+                <p id="nota-turno" class="note-box mt-3"></p>
+            </div>
+        </div>
+
+        <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Detalle mensual</h3>
+        <div id="monthly-cards" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4"></div>
+    </div>
+
+    <!-- ═════════ EVOLUCIÓN ANUAL ═════════ -->
+    <div id="view-anual" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="card lg:col-span-2">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Gestiones mensuales por año</h3>
+                <div class="h-[340px]"><canvas id="chartAnualLineas"></canvas></div>
+            </div>
+            <div class="card">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Promedio mensual</h3>
+                <div class="h-[340px]"><canvas id="chartAnualProm"></canvas></div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="card">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Mix de gestiones por tipo (%)</h3>
+                <div class="h-[320px]"><canvas id="chartAnualMix"></canvas></div>
+            </div>
+            <div class="card">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Presencial vs. digital (%)</h3>
+                <div class="h-[320px]"><canvas id="chartAnualCanal"></canvas></div>
+            </div>
+        </div>
+        <div class="card">
+            <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Resumen comparativo</h3>
+            <div class="overflow-x-auto"><table class="cost-table" id="tabla-anual"></table></div>
+            <p class="note-box mt-3">2021 incluye solo abril–diciembre (marzo y abril figuran unificados en origen). 2026 incluye enero–noviembre. Las variaciones usan el promedio mensual para que los años parciales sean comparables.</p>
+        </div>
+    </div>
+
+    <!-- ═════════ OPERADORES ═════════ -->
+    <div id="view-oper" class="hidden">
+        <div id="oper-vacio" class="card hidden text-sm text-slate-500"></div>
+        <div id="oper-contenido">
+            <div id="oper-kpis" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="card">
+                    <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Gestiones por operador</h3>
+                    <div id="wrap-oper-rank"><canvas id="chartOperRank"></canvas></div>
+                </div>
+                <div class="card">
+                    <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Dotación activa y productividad</h3>
+                    <div class="h-[340px]"><canvas id="chartOperActivos"></canvas></div>
+                    <p class="note-box mt-3">Operador activo: registró al menos una gestión en el mes. La productividad es el total de gestiones dividido por los operadores activos.</p>
+                </div>
+            </div>
+            <div class="card">
+                <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Detalle por operador</h3>
+                <div class="overflow-x-auto"><table class="cost-table" id="tabla-oper"></table></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═════════ HALLAZGOS ═════════ -->
+    <div id="view-hallazgos" class="hidden">
+        <div class="card mb-8">
+            <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Hallazgos principales</h3>
+            <div id="insights" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+        <div class="card" style="border-left-color:#f2a65a">
+            <h3 class="text-sm font-medium text-slate-500 uppercase tracking-widest mb-4">Observaciones sobre la calidad de los datos</h3>
+            <div id="calidad" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
